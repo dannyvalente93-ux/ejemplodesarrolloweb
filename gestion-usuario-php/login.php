@@ -1,7 +1,5 @@
 <?php
 session_start();
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 
 // Si el usuario ya inició sesión, lo enviamos al panel
 if (isset($_SESSION['usuario_id'])) {
@@ -22,6 +20,7 @@ if (isset($_SESSION['usuario_id'])) {
         button { background: #2196F3; color: white; padding: 10px; width: 100%; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
         button:hover { background: #1976D2; }
         .error { color: white; background: #f44336; padding: 10px; border-radius: 4px; text-align: center; margin-bottom: 15px; }
+        .exito { color: white; background: #4CAF50; padding: 10px; border-radius: 4px; text-align: center; margin-bottom: 15px; }
         a { color: #2196F3; text-decoration: none; }
         p { text-align: center; margin-top: 20px; }
     </style>
@@ -30,7 +29,21 @@ if (isset($_SESSION['usuario_id'])) {
     <h2>🔐 Iniciar Sesión</h2>
 
     <?php if (isset($_GET['error'])): ?>
-        <div class="error">Correo o contraseña incorrectos</div>
+        <div class="error">
+            <?php
+            if ($_GET['error'] === 'campos') {
+                echo "Por favor completa todos los campos";
+            } elseif ($_GET['error'] === 'servidor') {
+                echo "Error del servidor, intenta más tarde";
+            } else {
+                echo "Correo o contraseña incorrectos";
+            }
+            ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($_GET['logout'])): ?>
+        <div class="exito">Sesión cerrada correctamente</div>
     <?php endif; ?>
 
     <form method="POST" action="autenticar.php">

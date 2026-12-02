@@ -1,41 +1,40 @@
 <?php
 session_start();
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 
 require 'config.php';
 
-$error = "";
-
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $correo = trim($_POST['correo']);
+    $correo = isset($_POST['correo']) ? trim($_POST['correo']) : '';
     $contraseña = isset($_POST['contraseña']) ? $_POST['contraseña'] : '';
 
     if (!empty($correo) && !empty($contraseña)) {
         try {
-            $stmt = $conexion->prepare("SELECT * FROM usuarios WHERE correo = :correo");
+            $stmt = $conexion->prepare("SELECT id, nombre, password, rol FROM usuarios WHERE correo = :correo LIMIT 1");
             $stmt->bindParam(':correo', $correo);
             $stmt->execute();
             $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($usuario && password_verify($contraseña, $usuario['password'])) {
+                session_regenerate_id(true); // Refuerza la seguridad de la sesión
                 $_SESSION['usuario_id'] = $usuario['id'];
                 $_SESSION['usuario_nombre'] = $usuario['nombre'];
+                $_SESSION['usuario_rol'] = !empty($usuario['rol']) ? $usuario['rol'] : 'usuario';
                 header("Location: panel.php");
                 exit;
             } else {
-                $error = "Correo o contraseña incorrectos";
+                header("Location: login.php?error=credenciales");
+                exit;
             }
         } catch (PDOException $e) {
-            $error = "Error: " . $e->getMessage();
+            header("Location: login.php?error=servidor");
+            exit;
         }
     } else {
-        $error = "Por favor completa todos los campos";
+        header("Location: login.php?error=campos");
+        exit;
     }
-}
-
-if (!empty($error)) {
-    echo "<p style='color:red; text-align:center; font-weight:bold;'>$error</p>";
-    echo "<p style='text-align:center;'><a href='login.php'>Volver al inicio</a></p>";
+} else {
+    header("Location: login.php");
+    exit;
 }
 ?>
